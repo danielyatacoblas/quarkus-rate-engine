@@ -1,5 +1,33 @@
 # Quarkus Rate Engine
 
+## Objetivo del proyecto
+
+Demostrar un motor Java 17 de baja latencia que selecciona reglas versionadas,
+calcula importes con precisión decimal y explica cada decisión. Quarkus,
+Caffeine y PostgreSQL sostienen el backend; la consola React permite explorar
+cotizaciones, catálogo y rendimiento.
+
+## Evidencia visual
+
+![Estudio de tarifas RateEngine](docs/screenshots/dashboard-desktop.png)
+
+| Arquitectura | Flujo funcional | GitFlow |
+|---|---|---|
+| ![Arquitectura](diagrams/rendered/architecture.svg) | ![Flujo](diagrams/rendered/flow.svg) | ![GitFlow](diagrams/rendered/gitflow.svg) |
+
+Disponible también la [vista móvil](docs/screenshots/dashboard-mobile.png).
+
+## Consola web
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+La UI abre en `http://localhost:5179` y enruta la API hacia
+`http://localhost:8097`.
+
 Motor de tarifas de baja latencia con Java 17, Quarkus 3.33 LTS, PostgreSQL, Flyway y caché Caffeine. Evalúa reglas versionadas y devuelve una explicación auditable del cálculo.
 
 ## Capacidades
