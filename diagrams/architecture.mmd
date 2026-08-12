@@ -1,0 +1,8 @@
+flowchart LR
+    U[React Pricing Console] --> API[Quarkus REST API]
+    API --> R[Rate Engine]
+    R --> P[Policy Rules]
+    R --> C[Rate Cache]
+    R --> DB[(PostgreSQL)]
+    API --> O[OpenAPI Health Metrics]
+    API --> N[Native Image Runtime]

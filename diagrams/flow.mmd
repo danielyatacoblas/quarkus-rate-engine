@@ -1,0 +1,7 @@
+flowchart LR
+    A[Request quote] --> B[Validate dimensions]
+    B --> C[Resolve zone]
+    C --> D[Load active policy]
+    D --> E[Calculate base rate]
+    E --> F[Apply surcharges]
+    F --> G[Return priced quote]
