@@ -1,0 +1,9 @@
+FROM registry.access.redhat.com/ubi9/openjdk-17-runtime:1.23
+ENV LANGUAGE='en_US:en'
+COPY --chown=185 build/quarkus-app/lib/ /deployments/lib/
+COPY --chown=185 build/quarkus-app/*.jar /deployments/
+COPY --chown=185 build/quarkus-app/app/ /deployments/app/
+COPY --chown=185 build/quarkus-app/quarkus/ /deployments/quarkus/
+EXPOSE 8097
+USER 185
+ENV JAVA_APP_JAR=/deployments/quarkus-run.jar
