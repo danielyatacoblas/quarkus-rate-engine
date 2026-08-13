@@ -1,67 +1,203 @@
-# Quarkus Rate Engine
+<p align="center">
+  <img src="docs/screenshots/dashboard-desktop.png" alt="Consola de tarifas Quarkus" width="820">
+</p>
 
-## Objetivo del proyecto
+<h1 align="center">Quarkus Rate Engine</h1>
 
-Demostrar un motor Java 17 de baja latencia que selecciona reglas versionadas,
-calcula importes con precisión decimal y explica cada decisión. Quarkus,
-Caffeine y PostgreSQL sostienen el backend; la consola React permite explorar
-cotizaciones, catálogo y rendimiento.
+<p align="center"><i>Motor Java de baja latencia con reglas versionadas,
+precisión decimal y explicación auditable de cada tarifa.</i></p>
 
-## Evidencia visual
+<p align="center">
+  <a href="https://github.com/danielyatacoblas/quarkus-rate-engine/actions/workflows/ci.yml"><img src="https://github.com/danielyatacoblas/quarkus-rate-engine/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <img src="https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white" alt="Java 17">
+  <img src="https://img.shields.io/badge/Quarkus-3.33_LTS-4695EB?logo=quarkus&logoColor=white" alt="Quarkus">
+  <img src="https://img.shields.io/badge/Caffeine-cache-ADF06F" alt="Caffeine">
+  <img src="https://img.shields.io/badge/PostgreSQL-reglas-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/native-ready-232F3E" alt="Native ready">
+  <img src="https://img.shields.io/badge/pruebas-4_aprobadas-2EAD33" alt="4 pruebas">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-blue" alt="MIT"></a>
+</p>
 
-![Estudio de tarifas RateEngine](docs/screenshots/dashboard-desktop.png)
+---
 
-| Arquitectura | Flujo funcional | GitFlow |
-|---|---|---|
-| ![Arquitectura](diagrams/rendered/architecture.svg) | ![Flujo](diagrams/rendered/flow.svg) | ![GitFlow](diagrams/rendered/gitflow.svg) |
+## Qué es
 
-Disponible también la [vista móvil](docs/screenshots/dashboard-mobile.png).
+Una tarifa empresarial cambia por producto, nivel de cliente, riesgo, vigencia
+y campaña. Si esas reglas terminan en una cadena de `if`, no queda claro cuál
+ganó ni cómo se obtuvo el importe.
 
-## Consola web
+**Quarkus Rate Engine conserva reglas versionadas en PostgreSQL, selecciona de
+forma determinista por prioridad y condiciones, y devuelve la explicación del
+cálculo.** Caffeine mantiene el catálogo en memoria y se invalida en cuanto una
+regla cambia.
+
+---
+
+## Probar la consola sin base de datos
 
 ```bash
-cd frontend
+git clone https://github.com/danielyatacoblas/quarkus-rate-engine.git
+cd quarkus-rate-engine/frontend
 npm ci
 npm run dev
 ```
 
-La UI abre en `http://localhost:5179` y enruta la API hacia
-`http://localhost:8097`.
+Abrir `http://localhost:5179`. Las cotizaciones y métricas son sintéticas; la
+consola muestra modo demostración mientras `/q/health` no responda en `8097`.
 
-Motor de tarifas de baja latencia con Java 17, Quarkus 3.33 LTS, PostgreSQL, Flyway y caché Caffeine. Evalúa reglas versionadas y devuelve una explicación auditable del cálculo.
+---
 
-## Capacidades
+## Funcionalidades
 
-- Selección determinista por prioridad, versión y condiciones `product/tier/risk`.
-- Dinero con `BigDecimal`, fórmula explícita y redondeo controlado.
-- Catálogo Caffeine con métricas e invalidación inmediata al cambiar reglas.
-- API de alta, consulta y desactivación lógica de reglas.
-- OpenAPI en `/q/openapi`, health en `/q/health` y Prometheus en `/q/metrics`.
-- Build JVM y Dockerfiles para JVM/native image.
-- Pruebas unitarias y API contra PostgreSQL real mediante Dev Services.
+1. Alta, consulta y desactivación lógica de reglas.
+2. Versionado, prioridad y condiciones `product/tier/risk`.
+3. Selección determinista de la regla ganadora.
+4. Cálculo monetario con `BigDecimal` y redondeo controlado.
+5. Respuesta con líneas de explicación auditables.
+6. Caché Caffeine con invalidación al modificar catálogo.
+7. OpenAPI, health, Prometheus y Flyway.
+8. Build JVM y Dockerfiles preparados para native image.
 
-## Ejecutar
+---
+
+## Capturas
+
+| Escritorio | Móvil |
+|---|---|
+| <img src="docs/screenshots/dashboard-desktop.png" alt="RateEngine escritorio" width="620"> | <img src="docs/screenshots/dashboard-mobile.png" alt="RateEngine móvil" width="230"> |
+
+---
+
+## Arquitectura y cotización
+
+<p align="center">
+  <img src="diagrams/rendered/architecture.svg" alt="Arquitectura Rate Engine" width="820">
+</p>
+
+<p align="center">
+  <img src="diagrams/rendered/flow.svg" alt="Flujo de cotización" width="820">
+</p>
+
+Más detalle en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+---
+
+## Decisiones de diseño
+
+- **`BigDecimal` en todo el camino monetario:** nunca se calcula dinero con
+  punto flotante binario.
+- **Orden determinista:** prioridad, versión y condiciones resuelven la regla
+  sin depender del orden de lectura.
+- **Explicación como parte del resultado:** auditar no requiere reconstruir el
+  algoritmo desde logs.
+- **Desactivación lógica:** una regla histórica sigue explicando cotizaciones
+  pasadas.
+- **Caché invalidada en escritura:** evita TTL largos con precios obsoletos.
+- **Quarkus y native-ready:** el mismo dominio puede ejecutarse como JVM o
+  imagen nativa según el entorno.
+
+---
+
+## Demo completa
+
+Requiere Java 17, Docker y Node.js 24.
 
 ```bash
 docker compose up -d --wait
 ./gradlew quarkusDev
 ```
 
+La API escucha en `http://localhost:8097`.
+
 ```bash
-curl -X POST http://localhost:8097/api/v1/rates/quote \
-  -H 'Content-Type: application/json' \
-  -d '{"product":"EXPRESS","customerTier":"PLATINUM","riskBand":"LOW","baseAmount":100,"currency":"PEN"}'
+curl -X POST http://localhost:8097/api/v1/rates/quote +  -H "Content-Type: application/json" +  -d '{"product":"EXPRESS","customerTier":"PLATINUM","riskBand":"LOW","baseAmount":100,"currency":"PEN"}'
 ```
 
-La semilla selecciona `PLATINUM_LOW_RISK` y devuelve tarifa `1.00`, total `101.00` y tres líneas de explicación.
+La semilla selecciona `PLATINUM_LOW_RISK`, devuelve tarifa `1.00`, total
+`101.00` y tres líneas de explicación.
 
-## Builds
+---
+
+## API y operación
+
+| Método | Ruta | Uso |
+|---|---|---|
+| `POST` | `/api/v1/rates/quote` | Calcular cotización |
+| `GET` | `/api/v1/rules` | Listar catálogo |
+| `POST` | `/api/v1/rules` | Publicar regla |
+| `DELETE` | `/api/v1/rules/{id}` | Desactivar regla |
+| `GET` | `/q/openapi` | OpenAPI |
+| `GET` | `/q/health` | Salud |
+| `GET` | `/q/metrics` | Prometheus |
+
+---
+
+## Pruebas y builds
 
 ```bash
-./gradlew clean test quarkusBuild
+./gradlew clean test quarkusBuild --no-daemon
 ./gradlew quarkusBuild -Dquarkus.native.enabled=true -Dquarkus.native.container-build=true
+cd frontend && npm ci && npm test && npm run build
 ```
 
-El segundo comando usa un builder GraalVM en Docker y produce el ejecutable consumido por `src/main/docker/Dockerfile.native-micro`.
+| Comando | Resultado |
+|---|---|
+| `./gradlew quarkusDev` | Hot reload en 8097 |
+| `./gradlew clean test` | Dominio y API |
+| `./gradlew quarkusBuild` | Artefacto JVM |
+| `pwsh scripts/verify.ps1` | Backend y frontend |
+| `pwsh scripts/render-diagrams.ps1` | Diagramas reproducibles |
 
-Consulta [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) para las decisiones del modelo.
+---
+
+## Stack
+
+| Capa | Tecnología |
+|---|---|
+| Runtime | Java 17, Quarkus 3.33 LTS |
+| API | Quarkus REST Jackson, Bean Validation |
+| Datos | PostgreSQL, JDBC, Flyway |
+| Rendimiento | Caffeine, native-ready |
+| Observabilidad | SmallRye Health, Micrometer, OpenAPI |
+| Frontend | React 19, TypeScript 7, Vite 8 |
+| Pruebas | Quarkus JUnit, RestAssured, AssertJ, Vitest |
+
+---
+
+## GitFlow
+
+<p align="center">
+  <img src="diagrams/rendered/gitflow.svg" alt="GitFlow Rate Engine" width="760">
+</p>
+
+`main` contiene releases; `develop` integra; `feature/*`, `docs/*`,
+`fix/*`, `hotfix/*` y `release/*` separan cada intención. Los merges son
+`--no-ff` y las versiones llevan tag.
+
+---
+
+## Estructura
+
+```text
+quarkus-rate-engine/
+├── src/main/java/              # Reglas, cálculo, repositorio y REST
+├── src/main/resources/         # Quarkus y Flyway
+├── src/main/docker/            # Imágenes JVM y native
+├── src/test/                   # Dominio y API
+├── frontend/                   # Consola de tarifas
+├── docs/                       # Arquitectura e índice
+├── diagrams/                   # Mermaid y renders
+├── scripts/                    # Verificación y diagramas
+└── compose.yaml                # PostgreSQL local
+```
+
+---
+
+## Autor
+
+[Daniel Yataco Blas](https://github.com/danielyatacoblas) — autor principal
+del diseño, implementación, pruebas y documentación.
+
+## Licencia
+
+[MIT](LICENSE) · Daniel Yataco Blas
