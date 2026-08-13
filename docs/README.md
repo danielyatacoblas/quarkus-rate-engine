@@ -3,7 +3,7 @@
 | Recurso | Contenido |
 |---|---|
 | [Arquitectura](ARCHITECTURE.md) | Reglas, precisión decimal, caché y auditoría |
-| [Capturas](screenshots) | Consola de tarifas en escritorio y móvil |
+| [Capturas](screenshots) | Cinco vistas en temas claro/oscuro y evidencia móvil |
 | [Diagramas](../diagrams) | Arquitectura, cotización y GitFlow |
 | [Docker](../src/main/docker) | Imágenes JVM y native-ready |
 

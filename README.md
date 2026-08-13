@@ -14,7 +14,7 @@ precisión decimal y explicación auditable de cada tarifa.</i></p>
   <img src="https://img.shields.io/badge/Caffeine-cache-ADF06F" alt="Caffeine">
   <img src="https://img.shields.io/badge/PostgreSQL-reglas-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL">
   <img src="https://img.shields.io/badge/native-ready-232F3E" alt="Native ready">
-  <img src="https://img.shields.io/badge/pruebas-4_aprobadas-2EAD33" alt="4 pruebas">
+  <img src="https://img.shields.io/badge/pruebas-5_aprobadas-2EAD33" alt="5 pruebas">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-blue" alt="MIT"></a>
 </p>
 
@@ -62,9 +62,15 @@ consola muestra modo demostración mientras `/q/health` no responda en `8097`.
 
 ## Capturas
 
-| Escritorio | Móvil |
-|---|---|
-| <img src="docs/screenshots/dashboard-desktop.png" alt="RateEngine escritorio" width="620"> | <img src="docs/screenshots/dashboard-mobile.png" alt="RateEngine móvil" width="230"> |
+| Pantalla | Claro | Oscuro |
+|---|---|---|
+| Rate studio | ![Rate studio claro](docs/screenshots/01-rate-studio-light.png) | ![Rate studio oscuro](docs/screenshots/01-rate-studio-dark.png) |
+| Cotizaciones | ![Cotizaciones claras](docs/screenshots/02-cotizaciones-light.png) | ![Cotizaciones oscuras](docs/screenshots/02-cotizaciones-dark.png) |
+| Reglas | ![Reglas claras](docs/screenshots/03-reglas-light.png) | ![Reglas oscuras](docs/screenshots/03-reglas-dark.png) |
+| Versiones | ![Versiones claras](docs/screenshots/04-versiones-light.png) | ![Versiones oscuras](docs/screenshots/04-versiones-dark.png) |
+| Performance | ![Performance claro](docs/screenshots/05-performance-light.png) | ![Performance oscuro](docs/screenshots/05-performance-dark.png) |
+
+<p align="center"><img src="docs/screenshots/dashboard-mobile.png" alt="RateEngine móvil" width="230"></p>
 
 ---
 
@@ -165,6 +171,9 @@ cd frontend && npm ci && npm test && npm run build
 ---
 
 ## GitFlow
+
+El gráfico muestra el historial real hasta `v0.3.0`: ramas de trabajo,
+integración, hotfix, releases con tag y merges de retorno.
 
 <p align="center">
   <img src="diagrams/rendered/gitflow.svg" alt="GitFlow Rate Engine" width="760">
